@@ -1,0 +1,1280 @@
+<!doctype html>
+<html lang="id">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dino Fun Adventure - Petualangan Dinosaurus Terbaik</title>
+  <meta name="description" content="Nikmati petualangan seru di Dino Fun Adventure dengan dinosaurus animatronik, virtual tour 360°, dan berbagai wahana menarik untuk keluarga.">
+  <meta name="keywords" content="dinosaurus, wisata keluarga, adventure park, virtual tour, animatronik">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <style>
+        body {
+            box-sizing: border-box;
+        }
+        
+        .parallax-bg {
+            background-attachment: fixed;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: cover;
+        }
+        
+        .gradient-overlay {
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.9) 0%, rgba(59, 130, 246, 0.8) 100%);
+        }
+        
+        .dark .gradient-overlay {
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(30, 41, 59, 0.9) 100%);
+        }
+        
+        .scroll-animate {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease-out;
+        }
+        
+        .scroll-animate.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .chatbot {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+        
+        .chatbot-window {
+            display: none;
+            position: fixed;
+            bottom: 80px;
+            right: 20px;
+            width: 300px;
+            height: 400px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            z-index: 1001;
+        }
+        
+        .dark .chatbot-window {
+            background: #1e293b;
+            color: white;
+        }
+        
+        .weather-widget {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .glass-effect {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .carousel-container {
+            overflow: hidden;
+        }
+        
+        .carousel-track {
+            display: flex;
+            transition: transform 0.5s ease;
+        }
+        
+        .carousel-slide {
+            min-width: 100%;
+            flex-shrink: 0;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .float-animation {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        .dino-svg {
+            width: 60px;
+            height: 60px;
+        }
+        
+        .stats-counter {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #22c55e;
+        }
+        
+        .dark .stats-counter {
+            color: #4ade80;
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body class="bg-gray-50 dark:bg-gray-900 transition-colors duration-300"><!-- Navigation -->
+  <nav class="fixed top-0 w-full bg-white/90 dark:bg-gray-900/90 backdrop-blur-md z-50 shadow-lg transition-colors duration-300">
+   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex justify-between items-center h-16">
+     <div class="flex items-center space-x-3">
+      <div class="dino-svg float-animation">
+       <svg viewbox="0 0 100 100" class="w-full h-full fill-green-500"><path d="M20 80 Q15 70 20 60 Q25 50 35 45 Q45 40 55 45 Q65 50 70 60 Q75 70 70 80 Q65 85 55 85 Q45 85 35 85 Q25 85 20 80 Z" /> <circle cx="45" cy="55" r="3" class="fill-white" /> <circle cx="55" cy="55" r="3" class="fill-white" /> <path d="M35 45 Q30 35 35 25 Q40 20 45 25 Q50 30 45 35" /> <path d="M65 45 Q70 35 65 25 Q60 20 55 25 Q50 30 55 35" />
+       </svg>
+      </div><span id="site-title" class="text-xl font-bold text-gray-800 dark:text-white">Dino Fun Adventure</span>
+     </div>
+     <div class="hidden md:flex items-center space-x-8"><a href="#home" class="text-gray-700 dark:text-gray-300 hover:text-green-500 transition-colors">Beranda</a> <a href="#about" class="text-gray-700 dark:text-gray-300 hover:text-green-500 transition-colors">Tentang</a> <a href="#tickets" class="text-gray-700 dark:text-gray-300 hover:text-green-500 transition-colors">Tiket</a> <a href="#facilities" class="text-gray-700 dark:text-gray-300 hover:text-green-500 transition-colors">Fasilitas</a> <a href="#gallery" class="text-gray-700 dark:text-gray-300 hover:text-green-500 transition-colors">Galeri</a> <a href="#contact" class="text-gray-700 dark:text-gray-300 hover:text-green-500 transition-colors">Kontak</a>
+     </div>
+     <div class="flex items-center space-x-4"><!-- Search Bar -->
+      <div class="relative hidden sm:block"><input type="text" id="search-input" placeholder="Cari..." class="pl-10 pr-4 py-2 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500"> <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+      </div><!-- Language Switcher --> <select id="language-switcher" class="bg-transparent text-gray-700 dark:text-gray-300 focus:outline-none"> <option value="id">🇮🇩 ID</option> <option value="en">🇺🇸 EN</option> </select> <!-- Dark Mode Toggle --> <button id="theme-toggle" class="p-2 rounded-full bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"> <i class="fas fa-moon dark:hidden"></i> <i class="fas fa-sun hidden dark:block"></i> </button> <!-- Mobile Menu Button --> <button id="mobile-menu-btn" class="md:hidden p-2 rounded-md text-gray-700 dark:text-gray-300"> <i class="fas fa-bars"></i> </button>
+     </div>
+    </div>
+   </div><!-- Mobile Menu -->
+   <div id="mobile-menu" class="hidden md:hidden bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700">
+    <div class="px-2 pt-2 pb-3 space-y-1"><a href="#home" class="block px-3 py-2 text-gray-700 dark:text-gray-300 hover:text-green-500">Beranda</a> <a href="#about" class="block px-3 py-2 text-gray-700 dark:text-gray-300 hover:text-green-500">Tentang</a> <a href="#tickets" class="block px-3 py-2 text-gray-700 dark:text-gray-300 hover:text-green-500">Tiket</a> <a href="#facilities" class="block px-3 py-2 text-gray-700 dark:text-gray-300 hover:text-green-500">Fasilitas</a> <a href="#gallery" class="block px-3 py-2 text-gray-700 dark:text-gray-300 hover:text-green-500">Galeri</a> <a href="#contact" class="block px-3 py-2 text-gray-700 dark:text-gray-300 hover:text-green-500">Kontak</a>
+    </div>
+   </div>
+  </nav><!-- Hero Section -->
+  <section id="home" class="relative min-h-screen flex items-center justify-center parallax-bg" style="background-image: linear-gradient(135deg, #22c55e 0%, #3b82f6 100%);">
+   <div class="gradient-overlay absolute inset-0"></div>
+   <div class="relative z-10 text-center text-white px-4 max-w-4xl mx-auto">
+    <div class="scroll-animate">
+     <h1 id="hero-title" class="text-5xl md:text-7xl font-bold mb-6">Petualangan Dinosaurus Terbaik</h1>
+     <p id="hero-subtitle" class="text-xl md:text-2xl mb-8 opacity-90">Jelajahi dunia dinosaurus yang menakjubkan dengan teknologi terdepan dan pengalaman tak terlupakan</p>
+     <div class="flex flex-col sm:flex-row gap-4 justify-center"><button class="bg-white text-green-600 px-8 py-4 rounded-full font-semibold hover:bg-gray-100 transition-colors transform hover:scale-105"> <i class="fas fa-ticket-alt mr-2"></i>Beli Tiket Sekarang </button> <button id="virtual-tour-btn" class="border-2 border-white text-white px-8 py-4 rounded-full font-semibold hover:bg-white hover:text-green-600 transition-colors transform hover:scale-105"> <i class="fas fa-vr-cardboard mr-2"></i>Virtual Tour 360° </button>
+     </div>
+    </div><!-- Weather Widget -->
+    <div class="weather-widget absolute top-4 right-4 p-4 rounded-lg text-white">
+     <div class="flex items-center space-x-2"><i class="fas fa-sun text-yellow-300"></i>
+      <div>
+       <div class="font-semibold">
+        28°C
+       </div>
+       <div class="text-sm opacity-80">
+        Cerah
+       </div>
+      </div>
+     </div>
+    </div>
+   </div><!-- Scroll Indicator -->
+   <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce"><i class="fas fa-chevron-down text-white text-2xl"></i>
+   </div>
+  </section><!-- Statistics Counter -->
+  <section class="py-16 bg-white dark:bg-gray-800 transition-colors duration-300">
+   <div class="max-w-7xl mx-auto px-4">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+     <div class="scroll-animate">
+      <div class="stats-counter" data-target="50000">
+       0
+      </div>
+      <p class="text-gray-600 dark:text-gray-400 mt-2">Pengunjung</p>
+     </div>
+     <div class="scroll-animate">
+      <div class="stats-counter" data-target="25">
+       0
+      </div>
+      <p class="text-gray-600 dark:text-gray-400 mt-2">Dinosaurus</p>
+     </div>
+     <div class="scroll-animate">
+      <div class="stats-counter" data-target="15">
+       0
+      </div>
+      <p class="text-gray-600 dark:text-gray-400 mt-2">Wahana</p>
+     </div>
+     <div class="scroll-animate">
+      <div class="stats-counter" data-target="98">
+       0
+      </div>
+      <p class="text-gray-600 dark:text-gray-400 mt-2">Kepuasan (%)</p>
+     </div>
+    </div>
+   </div>
+  </section><!-- About Section -->
+  <section id="about" class="py-20 bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
+   <div class="max-w-7xl mx-auto px-4">
+    <div class="text-center mb-16 scroll-animate">
+     <h2 class="text-4xl font-bold text-gray-800 dark:text-white mb-4">Tentang Dino Fun Adventure</h2>
+     <p class="text-xl text-gray-600 dark:text-gray-400 max-w-3xl mx-auto">Taman wisata edukasi terbesar di Indonesia dengan koleksi dinosaurus animatronik yang menakjubkan dan teknologi virtual reality terdepan.</p>
+    </div>
+    <div class="grid md:grid-cols-2 gap-12 items-center">
+     <div class="scroll-animate">
+      <div class="bg-gradient-to-br from-green-400 to-blue-500 rounded-2xl p-8 text-white">
+       <h3 class="text-2xl font-bold mb-4">Pengalaman Tak Terlupakan</h3>
+       <p class="mb-6">Nikmati petualangan seru bersama keluarga dengan dinosaurus yang tampak hidup, suara yang realistis, dan gerakan yang memukau.</p>
+       <ul class="space-y-2">
+        <li><i class="fas fa-check mr-2"></i>25+ Dinosaurus Animatronik</li>
+        <li><i class="fas fa-check mr-2"></i>Virtual Reality Experience</li>
+        <li><i class="fas fa-check mr-2"></i>Educational Programs</li>
+        <li><i class="fas fa-check mr-2"></i>Family Friendly</li>
+       </ul>
+      </div>
+     </div>
+     <div class="scroll-animate">
+      <div class="bg-white dark:bg-gray-800 rounded-2xl p-8 shadow-xl">
+       <h3 class="text-2xl font-bold text-gray-800 dark:text-white mb-4">Lokasi &amp; Akses</h3>
+       <div class="space-y-4">
+        <div class="flex items-start space-x-3"><i class="fas fa-map-marker-alt text-green-500 mt-1"></i>
+         <div>
+          <p class="font-semibold text-gray-800 dark:text-white">Alamat</p>
+          <p class="text-gray-600 dark:text-gray-400">Jl. Dinosaurus No. 123, Bogor, Jawa Barat</p>
+         </div>
+        </div>
+        <div class="flex items-start space-x-3"><i class="fas fa-clock text-green-500 mt-1"></i>
+         <div>
+          <p class="font-semibold text-gray-800 dark:text-white">Jam Operasional</p>
+          <p class="text-gray-600 dark:text-gray-400">Senin - Minggu: 08:00 - 18:00 WIB</p>
+         </div>
+        </div>
+        <div class="flex items-start space-x-3"><i class="fas fa-car text-green-500 mt-1"></i>
+         <div>
+          <p class="font-semibold text-gray-800 dark:text-white">Parkir</p>
+          <p class="text-gray-600 dark:text-gray-400">Gratis untuk semua pengunjung</p>
+         </div>
+        </div>
+       </div><!-- Map Integration -->
+       <div class="mt-6 bg-gray-200 dark:bg-gray-700 rounded-lg h-48 flex items-center justify-center">
+        <div class="text-center text-gray-500 dark:text-gray-400"><i class="fas fa-map text-4xl mb-2"></i>
+         <p>Interactive Map</p><button class="mt-2 bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 transition-colors"> Lihat di Google Maps </button>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div>
+  </section><!-- Tickets & Schedule -->
+  <section id="tickets" class="py-20 bg-white dark:bg-gray-800 transition-colors duration-300">
+   <div class="max-w-7xl mx-auto px-4">
+    <div class="text-center mb-16 scroll-animate">
+     <h2 class="text-4xl font-bold text-gray-800 dark:text-white mb-4">Tiket &amp; Jadwal Kunjungan</h2>
+     <p class="text-xl text-gray-600 dark:text-gray-400">Pilih paket yang sesuai dengan kebutuhan Anda</p>
+    </div>
+    <div class="grid md:grid-cols-3 gap-8"><!-- Regular Ticket -->
+     <div class="scroll-animate bg-gray-50 dark:bg-gray-700 rounded-2xl p-8 text-center hover:shadow-xl transition-shadow">
+      <div class="bg-green-100 dark:bg-green-900 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"><i class="fas fa-ticket-alt text-green-500 text-2xl"></i>
+      </div>
+      <h3 class="text-2xl font-bold text-gray-800 dark:text-white mb-2">Tiket Reguler</h3>
+      <div class="text-3xl font-bold text-green-500 mb-4">
+       Rp 75.000
+      </div>
+      <ul class="text-left space-y-2 mb-6 text-gray-600 dark:text-gray-400">
+       <li><i class="fas fa-check text-green-500 mr-2"></i>Akses semua wahana</li>
+       <li><i class="fas fa-check text-green-500 mr-2"></i>Dinosaurus animatronik</li>
+       <li><i class="fas fa-check text-green-500 mr-2"></i>Playground anak</li>
+       <li><i class="fas fa-check text-green-500 mr-2"></i>Foto dengan dinosaurus</li>
+      </ul><button class="w-full bg-green-500 text-white py-3 rounded-lg hover:bg-green-600 transition-colors"> Pesan Sekarang </button>
+     </div><!-- VIP Ticket -->
+     <div class="scroll-animate bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl p-8 text-center text-white transform scale-105 shadow-2xl">
+      <div class="bg-white/20 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"><i class="fas fa-crown text-yellow-300 text-2xl"></i>
+      </div>
+      <h3 class="text-2xl font-bold mb-2">Tiket VIP</h3>
+      <div class="text-3xl font-bold mb-4">
+       Rp 150.000
+      </div>
+      <ul class="text-left space-y-2 mb-6">
+       <li><i class="fas fa-check mr-2"></i>Semua fasilitas reguler</li>
+       <li><i class="fas fa-check mr-2"></i>Virtual Reality Experience</li>
+       <li><i class="fas fa-check mr-2"></i>Priority access</li>
+       <li><i class="fas fa-check mr-2"></i>Guided tour</li>
+       <li><i class="fas fa-check mr-2"></i>Souvenir gratis</li>
+      </ul><button class="w-full bg-white text-blue-600 py-3 rounded-lg hover:bg-gray-100 transition-colors font-semibold"> Pesan VIP </button>
+     </div><!-- Family Package -->
+     <div class="scroll-animate bg-gray-50 dark:bg-gray-700 rounded-2xl p-8 text-center hover:shadow-xl transition-shadow">
+      <div class="bg-orange-100 dark:bg-orange-900 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"><i class="fas fa-users text-orange-500 text-2xl"></i>
+      </div>
+      <h3 class="text-2xl font-bold text-gray-800 dark:text-white mb-2">Paket Keluarga</h3>
+      <div class="text-3xl font-bold text-orange-500 mb-4">
+       Rp 250.000
+      </div>
+      <ul class="text-left space-y-2 mb-6 text-gray-600 dark:text-gray-400">
+       <li><i class="fas fa-check text-orange-500 mr-2"></i>4 tiket reguler</li>
+       <li><i class="fas fa-check text-orange-500 mr-2"></i>Makan siang gratis</li>
+       <li><i class="fas fa-check text-orange-500 mr-2"></i>Foto keluarga</li>
+       <li><i class="fas fa-check text-orange-500 mr-2"></i>Hemat 50.000</li>
+      </ul><button class="w-full bg-orange-500 text-white py-3 rounded-lg hover:bg-orange-600 transition-colors"> Pesan Paket </button>
+     </div>
+    </div><!-- Booking Form -->
+    <div class="mt-16 max-w-2xl mx-auto">
+     <div class="bg-white dark:bg-gray-700 rounded-2xl p-8 shadow-xl scroll-animate">
+      <h3 class="text-2xl font-bold text-gray-800 dark:text-white mb-6 text-center">Form Pemesanan</h3>
+      <form id="booking-form" class="space-y-4">
+       <div class="grid md:grid-cols-2 gap-4">
+        <div><label for="booking-name" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Nama Lengkap</label> <input type="text" id="booking-name" required class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent dark:bg-gray-800 dark:text-white">
+        </div>
+        <div><label for="booking-email" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Email</label> <input type="email" id="booking-email" required class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent dark:bg-gray-800 dark:text-white">
+        </div>
+       </div>
+       <div class="grid md:grid-cols-2 gap-4">
+        <div><label for="booking-phone" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">No. Telepon</label> <input type="tel" id="booking-phone" required class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent dark:bg-gray-800 dark:text-white">
+        </div>
+        <div><label for="booking-date" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Tanggal Kunjungan</label> <input type="date" id="booking-date" required class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent dark:bg-gray-800 dark:text-white">
+        </div>
+       </div>
+       <div class="grid md:grid-cols-2 gap-4">
+        <div><label for="ticket-type" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Jenis Tiket</label> <select id="ticket-type" required class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent dark:bg-gray-800 dark:text-white"> <option value="">Pilih Tiket</option> <option value="regular">Reguler - Rp 75.000</option> <option value="vip">VIP - Rp 150.000</option> <option value="family">Paket Keluarga - Rp 250.000</option> </select>
+        </div>
+        <div><label for="ticket-quantity" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Jumlah Tiket</label> <input type="number" id="ticket-quantity" min="1" max="10" value="1" required class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent dark:bg-gray-800 dark:text-white">
+        </div>
+       </div><button type="submit" class="w-full bg-green-500 text-white py-3 rounded-lg hover:bg-green-600 transition-colors font-semibold"> <i class="fas fa-calendar-check mr-2"></i>Konfirmasi Pemesanan </button>
+      </form>
+     </div>
+    </div>
+   </div>
+  </section><!-- Facilities -->
+  <section id="facilities" class="py-20 bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
+   <div class="max-w-7xl mx-auto px-4">
+    <div class="text-center mb-16 scroll-animate">
+     <h2 class="text-4xl font-bold text-gray-800 dark:text-white mb-4">Fasilitas &amp; Layanan</h2>
+     <p class="text-xl text-gray-600 dark:text-gray-400">Nikmati berbagai fasilitas lengkap untuk kenyamanan Anda</p>
+    </div>
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+     <div class="scroll-animate bg-white dark:bg-gray-800 rounded-2xl p-6 text-center hover:shadow-xl transition-shadow">
+      <div class="bg-green-100 dark:bg-green-900 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"><i class="fas fa-utensils text-green-500 text-2xl"></i>
+      </div>
+      <h3 class="text-xl font-bold text-gray-800 dark:text-white mb-2">Food Court</h3>
+      <p class="text-gray-600 dark:text-gray-400">Berbagai pilihan makanan dan minuman dengan tema dinosaurus</p>
+     </div>
+     <div class="scroll-animate bg-white dark:bg-gray-800 rounded-2xl p-6 text-center hover:shadow-xl transition-shadow">
+      <div class="bg-blue-100 dark:bg-blue-900 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"><i class="fas fa-gift text-blue-500 text-2xl"></i>
+      </div>
+      <h3 class="text-xl font-bold text-gray-800 dark:text-white mb-2">Souvenir Shop</h3>
+      <p class="text-gray-600 dark:text-gray-400">Koleksi merchandise eksklusif dan mainan dinosaurus</p>
+     </div>
+     <div class="scroll-animate bg-white dark:bg-gray-800 rounded-2xl p-6 text-center hover:shadow-xl transition-shadow">
+      <div class="bg-purple-100 dark:bg-purple-900 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"><i class="fas fa-baby text-purple-500 text-2xl"></i>
+      </div>
+      <h3 class="text-xl font-bold text-gray-800 dark:text-white mb-2">Kids Zone</h3>
+      <p class="text-gray-600 dark:text-gray-400">Area bermain khusus anak dengan pengawasan ketat</p>
+     </div>
+     <div class="scroll-animate bg-white dark:bg-gray-800 rounded-2xl p-6 text-center hover:shadow-xl transition-shadow">
+      <div class="bg-red-100 dark:bg-red-900 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"><i class="fas fa-first-aid text-red-500 text-2xl"></i>
+      </div>
+      <h3 class="text-xl font-bold text-gray-800 dark:text-white mb-2">Medical Center</h3>
+      <p class="text-gray-600 dark:text-gray-400">Fasilitas kesehatan dengan tenaga medis berpengalaman</p>
+     </div>
+     <div class="scroll-animate bg-white dark:bg-gray-800 rounded-2xl p-6 text-center hover:shadow-xl transition-shadow">
+      <div class="bg-yellow-100 dark:bg-yellow-900 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"><i class="fas fa-wifi text-yellow-500 text-2xl"></i>
+      </div>
+      <h3 class="text-xl font-bold text-gray-800 dark:text-white mb-2">Free WiFi</h3>
+      <p class="text-gray-600 dark:text-gray-400">Internet gratis di seluruh area taman wisata</p>
+     </div>
+     <div class="scroll-animate bg-white dark:bg-gray-800 rounded-2xl p-6 text-center hover:shadow-xl transition-shadow">
+      <div class="bg-indigo-100 dark:bg-indigo-900 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"><i class="fas fa-wheelchair text-indigo-500 text-2xl"></i>
+      </div>
+      <h3 class="text-xl font-bold text-gray-800 dark:text-white mb-2">Accessible</h3>
+      <p class="text-gray-600 dark:text-gray-400">Fasilitas ramah untuk penyandang disabilitas</p>
+     </div>
+    </div>
+   </div>
+  </section><!-- Gallery & Virtual Tour -->
+  <section id="gallery" class="py-20 bg-white dark:bg-gray-800 transition-colors duration-300">
+   <div class="max-w-7xl mx-auto px-4">
+    <div class="text-center mb-16 scroll-animate">
+     <h2 class="text-4xl font-bold text-gray-800 dark:text-white mb-4">Galeri &amp; Virtual Tour</h2>
+     <p class="text-xl text-gray-600 dark:text-gray-400">Jelajahi keindahan taman wisata kami</p>
+    </div><!-- Virtual Tour 360° -->
+    <div class="mb-16 scroll-animate">
+     <div class="bg-gradient-to-r from-green-500 to-blue-500 rounded-2xl p-8 text-white text-center">
+      <h3 class="text-3xl font-bold mb-4">Virtual Tour 360°</h3>
+      <p class="text-xl mb-6 opacity-90">Rasakan pengalaman berkeliling taman dari rumah Anda</p>
+      <div class="bg-black/20 rounded-xl p-8 mb-6">
+       <div class="flex items-center justify-center h-64">
+        <div class="text-center"><i class="fas fa-vr-cardboard text-6xl mb-4"></i>
+         <p class="text-xl">360° Virtual Experience</p><button class="mt-4 bg-white text-green-600 px-6 py-3 rounded-full font-semibold hover:bg-gray-100 transition-colors"> Mulai Tour Virtual </button>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div><!-- Photo Gallery -->
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+     <div class="scroll-animate bg-gradient-to-br from-green-400 to-green-600 rounded-2xl h-64 flex items-center justify-center text-white">
+      <div class="text-center"><i class="fas fa-dragon text-6xl mb-4"></i>
+       <p class="text-xl font-semibold">T-Rex Area</p>
+      </div>
+     </div>
+     <div class="scroll-animate bg-gradient-to-br from-blue-400 to-blue-600 rounded-2xl h-64 flex items-center justify-center text-white">
+      <div class="text-center"><i class="fas fa-tree text-6xl mb-4"></i>
+       <p class="text-xl font-semibold">Jurassic Forest</p>
+      </div>
+     </div>
+     <div class="scroll-animate bg-gradient-to-br from-purple-400 to-purple-600 rounded-2xl h-64 flex items-center justify-center text-white">
+      <div class="text-center"><i class="fas fa-water text-6xl mb-4"></i>
+       <p class="text-xl font-semibold">Dino Lake</p>
+      </div>
+     </div>
+     <div class="scroll-animate bg-gradient-to-br from-orange-400 to-orange-600 rounded-2xl h-64 flex items-center justify-center text-white">
+      <div class="text-center"><i class="fas fa-mountain text-6xl mb-4"></i>
+       <p class="text-xl font-semibold">Volcano Valley</p>
+      </div>
+     </div>
+     <div class="scroll-animate bg-gradient-to-br from-red-400 to-red-600 rounded-2xl h-64 flex items-center justify-center text-white">
+      <div class="text-center"><i class="fas fa-gamepad text-6xl mb-4"></i>
+       <p class="text-xl font-semibold">VR Experience</p>
+      </div>
+     </div>
+     <div class="scroll-animate bg-gradient-to-br from-teal-400 to-teal-600 rounded-2xl h-64 flex items-center justify-center text-white">
+      <div class="text-center"><i class="fas fa-users text-6xl mb-4"></i>
+       <p class="text-xl font-semibold">Family Zone</p>
+      </div>
+     </div>
+    </div>
+   </div>
+  </section><!-- Testimonials Carousel -->
+  <section class="py-20 bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
+   <div class="max-w-7xl mx-auto px-4">
+    <div class="text-center mb-16 scroll-animate">
+     <h2 class="text-4xl font-bold text-gray-800 dark:text-white mb-4">Testimoni Pengunjung</h2>
+     <p class="text-xl text-gray-600 dark:text-gray-400">Apa kata mereka tentang pengalaman di Dino Fun Adventure</p>
+    </div>
+    <div class="carousel-container relative">
+     <div class="carousel-track" id="testimonial-track">
+      <div class="carousel-slide">
+       <div class="bg-white dark:bg-gray-800 rounded-2xl p-8 mx-4 shadow-xl">
+        <div class="flex items-center mb-4">
+         <div class="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center text-white font-bold">
+          A
+         </div>
+         <div class="ml-4">
+          <h4 class="font-semibold text-gray-800 dark:text-white">Andi Pratama</h4>
+          <div class="flex text-yellow-400"><i class="fas fa-star"></i> <i class="fas fa-star"></i> <i class="fas fa-star"></i> <i class="fas fa-star"></i> <i class="fas fa-star"></i>
+          </div>
+         </div>
+        </div>
+        <p class="text-gray-600 dark:text-gray-400 italic">"Pengalaman yang luar biasa! Anak-anak sangat senang dengan dinosaurus yang tampak hidup. Fasilitas lengkap dan pelayanan ramah."</p>
+       </div>
+      </div>
+      <div class="carousel-slide">
+       <div class="bg-white dark:bg-gray-800 rounded-2xl p-8 mx-4 shadow-xl">
+        <div class="flex items-center mb-4">
+         <div class="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center text-white font-bold">
+          S
+         </div>
+         <div class="ml-4">
+          <h4 class="font-semibold text-gray-800 dark:text-white">Sari Dewi</h4>
+          <div class="flex text-yellow-400"><i class="fas fa-star"></i> <i class="fas fa-star"></i> <i class="fas fa-star"></i> <i class="fas fa-star"></i> <i class="fas fa-star"></i>
+          </div>
+         </div>
+        </div>
+        <p class="text-gray-600 dark:text-gray-400 italic">"Virtual tour 360° nya amazing! Bisa merasakan sensasi berjalan bersama dinosaurus. Recommended banget untuk keluarga."</p>
+       </div>
+      </div>
+      <div class="carousel-slide">
+       <div class="bg-white dark:bg-gray-800 rounded-2xl p-8 mx-4 shadow-xl">
+        <div class="flex items-center mb-4">
+         <div class="w-12 h-12 bg-purple-500 rounded-full flex items-center justify-center text-white font-bold">
+          B
+         </div>
+         <div class="ml-4">
+          <h4 class="font-semibold text-gray-800 dark:text-white">Budi Santoso</h4>
+          <div class="flex text-yellow-400"><i class="fas fa-star"></i> <i class="fas fa-star"></i> <i class="fas fa-star"></i> <i class="fas fa-star"></i> <i class="fas fa-star"></i>
+          </div>
+         </div>
+        </div>
+        <p class="text-gray-600 dark:text-gray-400 italic">"Edukatif dan menyenangkan. Anak jadi lebih tahu tentang dinosaurus. Harga tiket juga reasonable untuk fasilitas yang didapat."</p>
+       </div>
+      </div>
+     </div><button id="prev-testimonial" class="absolute left-4 top-1/2 transform -translate-y-1/2 bg-white dark:bg-gray-800 rounded-full p-3 shadow-lg hover:shadow-xl transition-shadow"> <i class="fas fa-chevron-left text-gray-600 dark:text-gray-400"></i> </button> <button id="next-testimonial" class="absolute right-4 top-1/2 transform -translate-y-1/2 bg-white dark:bg-gray-800 rounded-full p-3 shadow-lg hover:shadow-xl transition-shadow"> <i class="fas fa-chevron-right text-gray-600 dark:text-gray-400"></i> </button>
+    </div>
+   </div>
+  </section><!-- Events & Blog -->
+  <section class="py-20 bg-white dark:bg-gray-800 transition-colors duration-300">
+   <div class="max-w-7xl mx-auto px-4">
+    <div class="text-center mb-16 scroll-animate">
+     <h2 class="text-4xl font-bold text-gray-800 dark:text-white mb-4">Event &amp; Artikel Terbaru</h2>
+     <p class="text-xl text-gray-600 dark:text-gray-400">Jangan lewatkan event menarik dan artikel edukatif kami</p>
+    </div>
+    <div class="grid md:grid-cols-2 gap-12"><!-- Events -->
+     <div class="scroll-animate">
+      <h3 class="text-2xl font-bold text-gray-800 dark:text-white mb-6">Event Mendatang</h3>
+      <div class="space-y-4">
+       <div class="bg-gray-50 dark:bg-gray-700 rounded-xl p-6 hover:shadow-lg transition-shadow">
+        <div class="flex items-start space-x-4">
+         <div class="bg-green-500 text-white rounded-lg p-3 text-center min-w-16">
+          <div class="text-sm font-semibold">
+           DEC
+          </div>
+          <div class="text-xl font-bold">
+           25
+          </div>
+         </div>
+         <div>
+          <h4 class="font-semibold text-gray-800 dark:text-white mb-2">Dino Christmas Festival</h4>
+          <p class="text-gray-600 dark:text-gray-400 text-sm mb-2">Perayaan Natal bersama dinosaurus dengan berbagai pertunjukan menarik</p>
+          <div class="flex items-center text-sm text-gray-500 dark:text-gray-400"><i class="fas fa-clock mr-1"></i> <span>10:00 - 18:00 WIB</span>
+          </div>
+         </div>
+        </div>
+       </div>
+       <div class="bg-gray-50 dark:bg-gray-700 rounded-xl p-6 hover:shadow-lg transition-shadow">
+        <div class="flex items-start space-x-4">
+         <div class="bg-blue-500 text-white rounded-lg p-3 text-center min-w-16">
+          <div class="text-sm font-semibold">
+           JAN
+          </div>
+          <div class="text-xl font-bold">
+           15
+          </div>
+         </div>
+         <div>
+          <h4 class="font-semibold text-gray-800 dark:text-white mb-2">Paleontology Workshop</h4>
+          <p class="text-gray-600 dark:text-gray-400 text-sm mb-2">Workshop edukasi tentang fosil dan sejarah dinosaurus</p>
+          <div class="flex items-center text-sm text-gray-500 dark:text-gray-400"><i class="fas fa-clock mr-1"></i> <span>09:00 - 15:00 WIB</span>
+          </div>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div><!-- Blog Articles -->
+     <div class="scroll-animate">
+      <h3 class="text-2xl font-bold text-gray-800 dark:text-white mb-6">Artikel Terbaru</h3>
+      <div class="space-y-4">
+       <article class="bg-gray-50 dark:bg-gray-700 rounded-xl p-6 hover:shadow-lg transition-shadow">
+        <h4 class="font-semibold text-gray-800 dark:text-white mb-2">10 Fakta Menarik Tentang T-Rex</h4>
+        <p class="text-gray-600 dark:text-gray-400 text-sm mb-3">Pelajari fakta-fakta mengagumkan tentang raja dinosaurus yang pernah menguasai bumi...</p>
+        <div class="flex items-center justify-between"><span class="text-xs text-gray-500 dark:text-gray-400">20 Des 2024</span> <button class="text-green-500 hover:text-green-600 text-sm font-semibold">Baca Selengkapnya</button>
+        </div>
+       </article>
+       <article class="bg-gray-50 dark:bg-gray-700 rounded-xl p-6 hover:shadow-lg transition-shadow">
+        <h4 class="font-semibold text-gray-800 dark:text-white mb-2">Teknologi VR dalam Edukasi Dinosaurus</h4>
+        <p class="text-gray-600 dark:text-gray-400 text-sm mb-3">Bagaimana teknologi Virtual Reality mengubah cara kita belajar tentang dinosaurus...</p>
+        <div class="flex items-center justify-between"><span class="text-xs text-gray-500 dark:text-gray-400">18 Des 2024</span> <button class="text-green-500 hover:text-green-600 text-sm font-semibold">Baca Selengkapnya</button>
+        </div>
+       </article>
+      </div>
+     </div>
+    </div>
+   </div>
+  </section><!-- Contact & Feedback -->
+  <section id="contact" class="py-20 bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
+   <div class="max-w-7xl mx-auto px-4">
+    <div class="text-center mb-16 scroll-animate">
+     <h2 id="contact-title" class="text-4xl font-bold text-gray-800 dark:text-white mb-4">Hubungi Kami</h2>
+     <p class="text-xl text-gray-600 dark:text-gray-400">Kami siap membantu Anda merencanakan kunjungan yang tak terlupakan</p>
+    </div>
+    <div class="grid lg:grid-cols-2 gap-12"><!-- Contact Form -->
+     <div class="scroll-animate">
+      <div class="bg-white dark:bg-gray-800 rounded-2xl p-8 shadow-xl">
+       <h3 class="text-2xl font-bold text-gray-800 dark:text-white mb-6">Kirim Pesan</h3>
+       <form id="contact-form" class="space-y-4">
+        <div><label for="contact-name" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Nama Lengkap</label> <input type="text" id="contact-name" required class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent dark:bg-gray-700 dark:text-white">
+        </div>
+        <div><label for="contact-email" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Email</label> <input type="email" id="contact-email" required class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent dark:bg-gray-700 dark:text-white">
+        </div>
+        <div><label for="contact-phone" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">No. Telepon</label> <input type="tel" id="contact-phone" class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent dark:bg-gray-700 dark:text-white">
+        </div>
+        <div><label for="contact-message" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Pesan</label> <textarea id="contact-message" rows="4" required class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent dark:bg-gray-700 dark:text-white"></textarea>
+        </div><button type="submit" class="w-full bg-green-500 text-white py-3 rounded-lg hover:bg-green-600 transition-colors font-semibold"> <i class="fas fa-paper-plane mr-2"></i>Kirim Pesan </button>
+       </form>
+      </div>
+     </div><!-- Feedback Form -->
+     <div class="scroll-animate">
+      <div class="bg-white dark:bg-gray-800 rounded-2xl p-8 shadow-xl">
+       <h3 class="text-2xl font-bold text-gray-800 dark:text-white mb-6">Saran &amp; Penilaian</h3>
+       <form id="feedback-form" class="space-y-4">
+        <div><label for="feedback-name" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Nama</label> <input type="text" id="feedback-name" required class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent dark:bg-gray-700 dark:text-white">
+        </div>
+        <div><label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Rating Pengalaman</label>
+         <div class="flex space-x-2" id="rating-stars"><button type="button" class="star-btn text-2xl text-gray-300 hover:text-yellow-400 transition-colors" data-rating="1">★</button> <button type="button" class="star-btn text-2xl text-gray-300 hover:text-yellow-400 transition-colors" data-rating="2">★</button> <button type="button" class="star-btn text-2xl text-gray-300 hover:text-yellow-400 transition-colors" data-rating="3">★</button> <button type="button" class="star-btn text-2xl text-gray-300 hover:text-yellow-400 transition-colors" data-rating="4">★</button> <button type="button" class="star-btn text-2xl text-gray-300 hover:text-yellow-400 transition-colors" data-rating="5">★</button>
+         </div><input type="hidden" id="rating-value" value="0">
+        </div>
+        <div><label for="feedback-message" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Saran &amp; Masukan</label> <textarea id="feedback-message" rows="4" required class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent dark:bg-gray-700 dark:text-white" placeholder="Bagikan pengalaman dan saran Anda..."></textarea>
+        </div><button type="submit" class="w-full bg-blue-500 text-white py-3 rounded-lg hover:bg-blue-600 transition-colors font-semibold"> <i class="fas fa-star mr-2"></i>Kirim Penilaian </button>
+       </form>
+      </div><!-- Contact Info -->
+      <div class="mt-8 bg-gradient-to-br from-green-500 to-blue-500 rounded-2xl p-8 text-white">
+       <h3 class="text-2xl font-bold mb-6">Informasi Kontak</h3>
+       <div class="space-y-4">
+        <div class="flex items-center space-x-3"><i class="fas fa-map-marker-alt text-xl"></i> <span>Jl. Dinosaurus No. 123, Bogor, Jawa Barat</span>
+        </div>
+        <div class="flex items-center space-x-3"><i class="fas fa-phone text-xl"></i> <span>+62 21 1234 5678</span>
+        </div>
+        <div class="flex items-center space-x-3"><i class="fas fa-envelope text-xl"></i> <span>info@dinofunadventure.com</span>
+        </div>
+        <div class="flex items-center space-x-3"><i class="fas fa-clock text-xl"></i> <span>Senin - Minggu: 08:00 - 18:00 WIB</span>
+        </div>
+       </div><!-- Social Media -->
+       <div class="mt-6 pt-6 border-t border-white/20">
+        <h4 class="font-semibold mb-4">Ikuti Kami</h4>
+        <div class="flex space-x-4"><button class="bg-white/20 hover:bg-white/30 p-3 rounded-full transition-colors"> <i class="fab fa-facebook-f"></i> </button> <button class="bg-white/20 hover:bg-white/30 p-3 rounded-full transition-colors"> <i class="fab fa-instagram"></i> </button> <button class="bg-white/20 hover:bg-white/30 p-3 rounded-full transition-colors"> <i class="fab fa-youtube"></i> </button> <button class="bg-white/20 hover:bg-white/30 p-3 rounded-full transition-colors"> <i class="fab fa-tiktok"></i> </button>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div>
+  </section><!-- Footer -->
+  <footer class="bg-gray-900 text-white py-12">
+   <div class="max-w-7xl mx-auto px-4">
+    <div class="grid md:grid-cols-4 gap-8">
+     <div>
+      <div class="flex items-center space-x-3 mb-4">
+       <div class="dino-svg">
+        <svg viewbox="0 0 100 100" class="w-full h-full fill-green-500"><path d="M20 80 Q15 70 20 60 Q25 50 35 45 Q45 40 55 45 Q65 50 70 60 Q75 70 70 80 Q65 85 55 85 Q45 85 35 85 Q25 85 20 80 Z" /> <circle cx="45" cy="55" r="3" class="fill-white" /> <circle cx="55" cy="55" r="3" class="fill-white" /> <path d="M35 45 Q30 35 35 25 Q40 20 45 25 Q50 30 45 35" /> <path d="M65 45 Q70 35 65 25 Q60 20 55 25 Q50 30 55 35" />
+        </svg>
+       </div><span class="text-xl font-bold">Dino Fun Adventure</span>
+      </div>
+      <p class="text-gray-400 mb-4">Taman wisata edukasi dinosaurus terbesar di Indonesia dengan teknologi terdepan.</p>
+     </div>
+     <div>
+      <h4 class="font-semibold mb-4">Menu Utama</h4>
+      <ul class="space-y-2 text-gray-400">
+       <li><a href="#home" class="hover:text-white transition-colors">Beranda</a></li>
+       <li><a href="#about" class="hover:text-white transition-colors">Tentang Kami</a></li>
+       <li><a href="#tickets" class="hover:text-white transition-colors">Tiket</a></li>
+       <li><a href="#facilities" class="hover:text-white transition-colors">Fasilitas</a></li>
+      </ul>
+     </div>
+     <div>
+      <h4 class="font-semibold mb-4">Layanan</h4>
+      <ul class="space-y-2 text-gray-400">
+       <li><a href="#" class="hover:text-white transition-colors">Virtual Tour</a></li>
+       <li><a href="#" class="hover:text-white transition-colors">Group Booking</a></li>
+       <li><a href="#" class="hover:text-white transition-colors">Educational Program</a></li>
+       <li><a href="#" class="hover:text-white transition-colors">Event Organizer</a></li>
+      </ul>
+     </div>
+     <div>
+      <h4 class="font-semibold mb-4">Kontak</h4>
+      <ul class="space-y-2 text-gray-400">
+       <li>Jl. Dinosaurus No. 123</li>
+       <li>Bogor, Jawa Barat</li>
+       <li>+62 21 1234 5678</li>
+       <li>info@dinofunadventure.com</li>
+      </ul>
+     </div>
+    </div>
+    <div class="border-t border-gray-800 mt-8 pt-8 text-center">
+     <p id="footer-text" class="text-gray-400">© 2024 Dino Fun Adventure. All rights reserved.</p>
+    </div>
+   </div>
+  </footer><!-- Chatbot -->
+  <div class="chatbot"><button id="chatbot-toggle" class="bg-green-500 hover:bg-green-600 text-white p-4 rounded-full shadow-lg transition-colors"> <i class="fas fa-comments text-xl"></i> </button>
+   <div id="chatbot-window" class="chatbot-window">
+    <div class="bg-green-500 text-white p-4 rounded-t-2xl">
+     <div class="flex items-center justify-between">
+      <div class="flex items-center space-x-2"><i class="fas fa-robot"></i> <span class="font-semibold">Dino Assistant</span>
+      </div><button id="chatbot-close" class="hover:bg-green-600 p-1 rounded"> <i class="fas fa-times"></i> </button>
+     </div>
+    </div>
+    <div class="p-4 h-80 overflow-y-auto" id="chat-messages">
+     <div class="bg-gray-100 dark:bg-gray-700 rounded-lg p-3 mb-3">
+      <p class="text-sm">Halo! Saya Dino Assistant. Ada yang bisa saya bantu tentang kunjungan Anda?</p>
+     </div>
+    </div>
+    <div class="p-4 border-t border-gray-200 dark:border-gray-600">
+     <div class="flex space-x-2"><input type="text" id="chat-input" placeholder="Ketik pesan..." class="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-green-500 dark:bg-gray-700 dark:text-white"> <button id="chat-send" class="bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 transition-colors"> <i class="fas fa-paper-plane"></i> </button>
+     </div>
+    </div>
+   </div>
+  </div><!-- Loading Overlay -->
+  <div id="loading-overlay" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+   <div class="bg-white dark:bg-gray-800 rounded-2xl p-8 text-center">
+    <div class="animate-spin w-12 h-12 border-4 border-green-500 border-t-transparent rounded-full mx-auto mb-4"></div>
+    <p class="text-gray-700 dark:text-gray-300">Memproses...</p>
+   </div>
+  </div>
+  <script>
+        // Configuration and Data Management
+        const defaultConfig = {
+            site_title: "Dino Fun Adventure",
+            hero_title: "Petualangan Dinosaurus Terbaik",
+            hero_subtitle: "Jelajahi dunia dinosaurus yang menakjubkan dengan teknologi terdepan dan pengalaman tak terlupakan",
+            contact_title: "Hubungi Kami",
+            footer_text: "© 2024 Dino Fun Adventure. All rights reserved."
+        };
+
+        let currentLanguage = 'id';
+        let currentTheme = 'light';
+        let currentTestimonial = 0;
+        let currentRating = 0;
+        let allData = [];
+
+        // Translations
+        const translations = {
+            id: {
+                home: "Beranda",
+                about: "Tentang",
+                tickets: "Tiket",
+                facilities: "Fasilitas",
+                gallery: "Galeri",
+                contact: "Kontak",
+                search_placeholder: "Cari...",
+                buy_tickets: "Beli Tiket Sekarang",
+                virtual_tour: "Virtual Tour 360°"
+            },
+            en: {
+                home: "Home",
+                about: "About",
+                tickets: "Tickets",
+                facilities: "Facilities", 
+                gallery: "Gallery",
+                contact: "Contact",
+                search_placeholder: "Search...",
+                buy_tickets: "Buy Tickets Now",
+                virtual_tour: "Virtual Tour 360°"
+            }
+        };
+
+        // Data Handler for SDK
+        const dataHandler = {
+            onDataChanged(data) {
+                allData = data;
+                console.log('Data updated:', data.length, 'records');
+            }
+        };
+
+        // Initialize SDKs
+        async function initializeSDKs() {
+            try {
+                if (window.dataSdk) {
+                    const result = await window.dataSdk.init(dataHandler);
+                    if (!result.isOk) {
+                        console.error('Failed to initialize data SDK');
+                    }
+                }
+
+                if (window.elementSdk) {
+                    await window.elementSdk.init({
+                        defaultConfig,
+                        onConfigChange: async (config) => {
+                            // Update site title
+                            const siteTitleEl = document.getElementById('site-title');
+                            if (siteTitleEl) {
+                                siteTitleEl.textContent = config.site_title || defaultConfig.site_title;
+                            }
+
+                            // Update hero section
+                            const heroTitleEl = document.getElementById('hero-title');
+                            if (heroTitleEl) {
+                                heroTitleEl.textContent = config.hero_title || defaultConfig.hero_title;
+                            }
+
+                            const heroSubtitleEl = document.getElementById('hero-subtitle');
+                            if (heroSubtitleEl) {
+                                heroSubtitleEl.textContent = config.hero_subtitle || defaultConfig.hero_subtitle;
+                            }
+
+                            // Update contact title
+                            const contactTitleEl = document.getElementById('contact-title');
+                            if (contactTitleEl) {
+                                contactTitleEl.textContent = config.contact_title || defaultConfig.contact_title;
+                            }
+
+                            // Update footer text
+                            const footerTextEl = document.getElementById('footer-text');
+                            if (footerTextEl) {
+                                footerTextEl.textContent = config.footer_text || defaultConfig.footer_text;
+                            }
+                        },
+                        mapToCapabilities: (config) => ({
+                            recolorables: [],
+                            borderables: [],
+                            fontEditable: undefined,
+                            fontSizeable: undefined
+                        }),
+                        mapToEditPanelValues: (config) => new Map([
+                            ["site_title", config.site_title || defaultConfig.site_title],
+                            ["hero_title", config.hero_title || defaultConfig.hero_title],
+                            ["hero_subtitle", config.hero_subtitle || defaultConfig.hero_subtitle],
+                            ["contact_title", config.contact_title || defaultConfig.contact_title],
+                            ["footer_text", config.footer_text || defaultConfig.footer_text]
+                        ])
+                    });
+                }
+            } catch (error) {
+                console.error('SDK initialization error:', error);
+            }
+        }
+
+        // Theme Management
+        function toggleTheme() {
+            currentTheme = currentTheme === 'light' ? 'dark' : 'light';
+            document.documentElement.classList.toggle('dark');
+            localStorage.setItem('theme', currentTheme);
+        }
+
+        function initializeTheme() {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme) {
+                currentTheme = savedTheme;
+                if (currentTheme === 'dark') {
+                    document.documentElement.classList.add('dark');
+                }
+            }
+        }
+
+        // Language Management
+        function switchLanguage(lang) {
+            currentLanguage = lang;
+            const t = translations[lang];
+            
+            // Update navigation
+            document.querySelectorAll('nav a').forEach((link, index) => {
+                const keys = ['home', 'about', 'tickets', 'facilities', 'gallery', 'contact'];
+                if (keys[index] && t[keys[index]]) {
+                    link.textContent = t[keys[index]];
+                }
+            });
+
+            // Update search placeholder
+            const searchInput = document.getElementById('search-input');
+            if (searchInput && t.search_placeholder) {
+                searchInput.placeholder = t.search_placeholder;
+            }
+
+            localStorage.setItem('language', lang);
+        }
+
+        // Scroll Animations
+        function initializeScrollAnimations() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('.scroll-animate').forEach(el => {
+                observer.observe(el);
+            });
+        }
+
+        // Statistics Counter Animation
+        function animateCounters() {
+            const counters = document.querySelectorAll('.stats-counter');
+            counters.forEach(counter => {
+                const target = parseInt(counter.getAttribute('data-target'));
+                const increment = target / 100;
+                let current = 0;
+
+                const updateCounter = () => {
+                    if (current < target) {
+                        current += increment;
+                        counter.textContent = Math.floor(current);
+                        requestAnimationFrame(updateCounter);
+                    } else {
+                        counter.textContent = target;
+                    }
+                };
+
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            updateCounter();
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                });
+
+                observer.observe(counter);
+            });
+        }
+
+        // Testimonial Carousel
+        function initializeTestimonialCarousel() {
+            const track = document.getElementById('testimonial-track');
+            const prevBtn = document.getElementById('prev-testimonial');
+            const nextBtn = document.getElementById('next-testimonial');
+            const slides = document.querySelectorAll('.carousel-slide');
+            
+            if (!track || slides.length === 0) return;
+
+            function updateCarousel() {
+                const translateX = -currentTestimonial * 100;
+                track.style.transform = `translateX(${translateX}%)`;
+            }
+
+            function nextTestimonial() {
+                currentTestimonial = (currentTestimonial + 1) % slides.length;
+                updateCarousel();
+            }
+
+            function prevTestimonial() {
+                currentTestimonial = currentTestimonial === 0 ? slides.length - 1 : currentTestimonial - 1;
+                updateCarousel();
+            }
+
+            if (nextBtn) nextBtn.addEventListener('click', nextTestimonial);
+            if (prevBtn) prevBtn.addEventListener('click', prevTestimonial);
+
+            // Auto-rotate testimonials
+            setInterval(nextTestimonial, 5000);
+        }
+
+        // Rating System
+        function initializeRatingSystem() {
+            const starBtns = document.querySelectorAll('.star-btn');
+            const ratingValue = document.getElementById('rating-value');
+
+            starBtns.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const rating = parseInt(btn.getAttribute('data-rating'));
+                    currentRating = rating;
+                    if (ratingValue) ratingValue.value = rating;
+
+                    // Update star display
+                    starBtns.forEach((star, index) => {
+                        if (index < rating) {
+                            star.classList.remove('text-gray-300');
+                            star.classList.add('text-yellow-400');
+                        } else {
+                            star.classList.remove('text-yellow-400');
+                            star.classList.add('text-gray-300');
+                        }
+                    });
+                });
+            });
+        }
+
+        // Form Handlers
+        async function handleBookingForm(e) {
+            e.preventDefault();
+            
+            if (!window.dataSdk) return;
+
+            const loadingOverlay = document.getElementById('loading-overlay');
+            if (loadingOverlay) loadingOverlay.classList.remove('hidden');
+
+            try {
+                const formData = {
+                    id: Date.now().toString(),
+                    type: 'booking',
+                    name: document.getElementById('booking-name').value,
+                    email: document.getElementById('booking-email').value,
+                    phone: document.getElementById('booking-phone').value,
+                    date: document.getElementById('booking-date').value,
+                    message: `Booking: ${document.getElementById('ticket-type').value} x ${document.getElementById('ticket-quantity').value}`,
+                    rating: 0,
+                    language: currentLanguage
+                };
+
+                const result = await window.dataSdk.create(formData);
+                
+                if (result.isOk) {
+                    showNotification('Pemesanan berhasil dikirim! Kami akan menghubungi Anda segera.', 'success');
+                    document.getElementById('booking-form').reset();
+                } else {
+                    showNotification('Terjadi kesalahan. Silakan coba lagi.', 'error');
+                }
+            } catch (error) {
+                showNotification('Terjadi kesalahan. Silakan coba lagi.', 'error');
+            } finally {
+                if (loadingOverlay) loadingOverlay.classList.add('hidden');
+            }
+        }
+
+        async function handleContactForm(e) {
+            e.preventDefault();
+            
+            if (!window.dataSdk) return;
+
+            const loadingOverlay = document.getElementById('loading-overlay');
+            if (loadingOverlay) loadingOverlay.classList.remove('hidden');
+
+            try {
+                const formData = {
+                    id: Date.now().toString(),
+                    type: 'contact',
+                    name: document.getElementById('contact-name').value,
+                    email: document.getElementById('contact-email').value,
+                    phone: document.getElementById('contact-phone').value || '',
+                    message: document.getElementById('contact-message').value,
+                    date: new Date().toISOString(),
+                    rating: 0,
+                    language: currentLanguage
+                };
+
+                const result = await window.dataSdk.create(formData);
+                
+                if (result.isOk) {
+                    showNotification('Pesan berhasil dikirim! Terima kasih atas pertanyaan Anda.', 'success');
+                    document.getElementById('contact-form').reset();
+                } else {
+                    showNotification('Terjadi kesalahan. Silakan coba lagi.', 'error');
+                }
+            } catch (error) {
+                showNotification('Terjadi kesalahan. Silakan coba lagi.', 'error');
+            } finally {
+                if (loadingOverlay) loadingOverlay.classList.add('hidden');
+            }
+        }
+
+        async function handleFeedbackForm(e) {
+            e.preventDefault();
+            
+            if (!window.dataSdk) return;
+
+            if (currentRating === 0) {
+                showNotification('Silakan berikan rating terlebih dahulu.', 'error');
+                return;
+            }
+
+            const loadingOverlay = document.getElementById('loading-overlay');
+            if (loadingOverlay) loadingOverlay.classList.remove('hidden');
+
+            try {
+                const formData = {
+                    id: Date.now().toString(),
+                    type: 'feedback',
+                    name: document.getElementById('feedback-name').value,
+                    email: '',
+                    phone: '',
+                    message: document.getElementById('feedback-message').value,
+                    date: new Date().toISOString(),
+                    rating: currentRating,
+                    language: currentLanguage
+                };
+
+                const result = await window.dataSdk.create(formData);
+                
+                if (result.isOk) {
+                    showNotification('Terima kasih atas penilaian dan saran Anda!', 'success');
+                    document.getElementById('feedback-form').reset();
+                    
+                    // Reset rating
+                    currentRating = 0;
+                    document.getElementById('rating-value').value = 0;
+                    document.querySelectorAll('.star-btn').forEach(star => {
+                        star.classList.remove('text-yellow-400');
+                        star.classList.add('text-gray-300');
+                    });
+                } else {
+                    showNotification('Terjadi kesalahan. Silakan coba lagi.', 'error');
+                }
+            } catch (error) {
+                showNotification('Terjadi kesalahan. Silakan coba lagi.', 'error');
+            } finally {
+                if (loadingOverlay) loadingOverlay.classList.add('hidden');
+            }
+        }
+
+        // Chatbot
+        function initializeChatbot() {
+            const chatbotToggle = document.getElementById('chatbot-toggle');
+            const chatbotWindow = document.getElementById('chatbot-window');
+            const chatbotClose = document.getElementById('chatbot-close');
+            const chatInput = document.getElementById('chat-input');
+            const chatSend = document.getElementById('chat-send');
+            const chatMessages = document.getElementById('chat-messages');
+
+            const responses = {
+                id: {
+                    greeting: "Halo! Ada yang bisa saya bantu?",
+                    tickets: "Kami memiliki 3 jenis tiket: Reguler (Rp 75.000), VIP (Rp 150.000), dan Paket Keluarga (Rp 250.000). Mana yang Anda minati?",
+                    hours: "Kami buka setiap hari dari jam 08:00 - 18:00 WIB.",
+                    location: "Kami berlokasi di Jl. Dinosaurus No. 123, Bogor, Jawa Barat.",
+                    facilities: "Fasilitas kami meliputi: Food Court, Souvenir Shop, Kids Zone, Medical Center, Free WiFi, dan akses untuk disabilitas.",
+                    default: "Maaf, saya tidak mengerti. Bisa Anda tanyakan tentang tiket, jam operasional, lokasi, atau fasilitas?"
+                },
+                en: {
+                    greeting: "Hello! How can I help you?",
+                    tickets: "We have 3 ticket types: Regular (Rp 75,000), VIP (Rp 150,000), and Family Package (Rp 250,000). Which one interests you?",
+                    hours: "We're open daily from 08:00 - 18:00 WIB.",
+                    location: "We're located at Jl. Dinosaurus No. 123, Bogor, West Java.",
+                    facilities: "Our facilities include: Food Court, Souvenir Shop, Kids Zone, Medical Center, Free WiFi, and accessibility features.",
+                    default: "Sorry, I don't understand. You can ask about tickets, operating hours, location, or facilities."
+                }
+            };
+
+            function toggleChatbot() {
+                chatbotWindow.style.display = chatbotWindow.style.display === 'block' ? 'none' : 'block';
+            }
+
+            function addMessage(message, isUser = false) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `mb-3 ${isUser ? 'text-right' : ''}`;
+                
+                const messageBubble = document.createElement('div');
+                messageBubble.className = `inline-block p-3 rounded-lg text-sm max-w-xs ${
+                    isUser 
+                        ? 'bg-green-500 text-white' 
+                        : 'bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-white'
+                }`;
+                messageBubble.textContent = message;
+                
+                messageDiv.appendChild(messageBubble);
+                chatMessages.appendChild(messageDiv);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+
+            function getBotResponse(message) {
+                const lowerMessage = message.toLowerCase();
+                const lang = responses[currentLanguage];
+                
+                if (lowerMessage.includes('tiket') || lowerMessage.includes('ticket') || lowerMessage.includes('harga') || lowerMessage.includes('price')) {
+                    return lang.tickets;
+                } else if (lowerMessage.includes('jam') || lowerMessage.includes('buka') || lowerMessage.includes('hours') || lowerMessage.includes('open')) {
+                    return lang.hours;
+                } else if (lowerMessage.includes('lokasi') || lowerMessage.includes('alamat') || lowerMessage.includes('location') || lowerMessage.includes('address')) {
+                    return lang.location;
+                } else if (lowerMessage.includes('fasilitas') || lowerMessage.includes('facilities')) {
+                    return lang.facilities;
+                } else if (lowerMessage.includes('halo') || lowerMessage.includes('hello') || lowerMessage.includes('hi')) {
+                    return lang.greeting;
+                } else {
+                    return lang.default;
+                }
+            }
+
+            function sendMessage() {
+                const message = chatInput.value.trim();
+                if (!message) return;
+
+                addMessage(message, true);
+                chatInput.value = '';
+
+                setTimeout(() => {
+                    const response = getBotResponse(message);
+                    addMessage(response);
+                }, 1000);
+            }
+
+            if (chatbotToggle) chatbotToggle.addEventListener('click', toggleChatbot);
+            if (chatbotClose) chatbotClose.addEventListener('click', () => chatbotWindow.style.display = 'none');
+            if (chatSend) chatSend.addEventListener('click', sendMessage);
+            if (chatInput) {
+                chatInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') sendMessage();
+                });
+            }
+        }
+
+        // Notification System
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 z-50 p-4 rounded-lg shadow-lg text-white transform translate-x-full transition-transform duration-300 ${
+                type === 'success' ? 'bg-green-500' : 
+                type === 'error' ? 'bg-red-500' : 'bg-blue-500'
+            }`;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.classList.remove('translate-x-full');
+            }, 100);
+            
+            setTimeout(() => {
+                notification.classList.add('translate-x-full');
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+
+        // Smooth Scrolling
+        function initializeSmoothScrolling() {
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                });
+            });
+        }
+
+        // Mobile Menu
+        function initializeMobileMenu() {
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+
+            if (mobileMenuBtn && mobileMenu) {
+                mobileMenuBtn.addEventListener('click', () => {
+                    mobileMenu.classList.toggle('hidden');
+                });
+            }
+        }
+
+        // Search Functionality
+        function initializeSearch() {
+            const searchInput = document.getElementById('search-input');
+            if (searchInput) {
+                searchInput.addEventListener('input', (e) => {
+                    const query = e.target.value.toLowerCase();
+                    // Simple search implementation - could be enhanced
+                    console.log('Searching for:', query);
+                });
+            }
+        }
+
+        // Initialize everything when DOM is loaded
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Initialize theme first
+            initializeTheme();
+            
+            // Initialize SDKs
+            await initializeSDKs();
+            
+            // Initialize all features
+            initializeScrollAnimations();
+            animateCounters();
+            initializeTestimonialCarousel();
+            initializeRatingSystem();
+            initializeChatbot();
+            initializeSmoothScrolling();
+            initializeMobileMenu();
+            initializeSearch();
+
+            // Event Listeners
+            const themeToggle = document.getElementById('theme-toggle');
+            if (themeToggle) {
+                themeToggle.addEventListener('click', toggleTheme);
+            }
+
+            const languageSwitcher = document.getElementById('language-switcher');
+            if (languageSwitcher) {
+                languageSwitcher.addEventListener('change', (e) => {
+                    switchLanguage(e.target.value);
+                });
+            }
+
+            // Form event listeners
+            const bookingForm = document.getElementById('booking-form');
+            if (bookingForm) {
+                bookingForm.addEventListener('submit', handleBookingForm);
+            }
+
+            const contactForm = document.getElementById('contact-form');
+            if (contactForm) {
+                contactForm.addEventListener('submit', handleContactForm);
+            }
+
+            const feedbackForm = document.getElementById('feedback-form');
+            if (feedbackForm) {
+                feedbackForm.addEventListener('submit', handleFeedbackForm);
+            }
+
+            // Virtual tour button
+            const virtualTourBtn = document.getElementById('virtual-tour-btn');
+            if (virtualTourBtn) {
+                virtualTourBtn.addEventListener('click', () => {
+                    showNotification('Virtual Tour akan segera dimulai!', 'info');
+                });
+            }
+
+            // Load saved language
+            const savedLanguage = localStorage.getItem('language');
+            if (savedLanguage && savedLanguage !== currentLanguage) {
+                switchLanguage(savedLanguage);
+                if (languageSwitcher) {
+                    languageSwitcher.value = savedLanguage;
+                }
+            }
+
+            console.log('Dino Fun Adventure website initialized successfully!');
+        });
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'99e2bd46d484b58a',t:'MTc2MzA4Mzc4Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
